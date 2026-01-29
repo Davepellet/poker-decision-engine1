@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Poker Strategy Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      max-width: 600px;
+    }
+    input, button {
+      padding: 8px;
+      margin: 6px 0;
+      width: 100%;
+    }
+    pre {
+      background: #f4f4f4;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🂡 Poker Strategy Engine</h1>
+
+  <label>Position</label>
+  <input id="position" value="BTN">
+
+  <label>Hand (comma-separated)</label>
+  <input id="hand" value="Ah,Ks">
+
+  <button onclick="getDecision()">Get Decision</button>
+
+  <h3>Result</h3>
+  <pre id="output">Waiting…</pre>
+
+  <script>
+    async function getDecision() {
+      const position = document.getElementById("position").value;
+      const handInput = document.getElementById("hand").value;
+      const hand = handInput.split(",").map(h => h.trim());
+
+      const payload = {
+        position: position,
+        stack_bb: 100,
+        ante: 2,
+        hand: hand,
+        board: []
+      };
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/decision/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        document.getElementById("output").textContent =
+          JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById("output").textContent =
+          "Error connecting to backend";
+      }
+    }
+  </script>
+
+</body>
+</html>
